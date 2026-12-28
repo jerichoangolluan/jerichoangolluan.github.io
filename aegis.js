@@ -58,22 +58,6 @@ ads.forEach((ad, i) => {
   const after = Math.round((i + 1) * stills.size / (ads.length + 1));
   curveCards.splice(after + i, 0, card);
 });
-const arrival = window.projectJourney?.incoming;
-if (arrival) {
-  const imagePath = arrival.src.replace(/-600\.webp$/, '-1440.webp');
-  let at = curveCards.findIndex(card => card.querySelector('img')?.src.endsWith(imagePath));
-  if (at >= 0) curveCards.push(...curveCards.splice(0, at));
-  else {
-    const frame = document.createElement('button');
-    frame.className = 'curve-card';
-    frame.dataset.image = '';
-    const image = new Image();
-    image.alt = document.querySelector('h1').textContent + ' project preview';
-    image.src = imagePath;
-    frame.append(image);
-    curveCards.unshift(frame);
-  }
-}
 curve.replaceChildren(...curveCards);
 
 // Run only visible loops, including the enlarged preview when a dialog is open.
@@ -227,11 +211,6 @@ curve.addEventListener('lostpointercapture',finishHeroDrag);
 let lastHeroFrame=performance.now();
 function animateHero(now){
   const dt=Math.min(32,now-lastHeroFrame);lastHeroFrame=now;
-  if (document.documentElement.classList.contains('arriving')) {
-    nextHeroMove = now + heroRestMs;
-    requestAnimationFrame(animateHero);
-    return;
-  }
   const available=!paused&&!modal.open&&!document.hidden;
   if(available && !(heroDrag?.moved && now-heroDrag.lastTime < 90)){
     if(Math.abs(heroVelocity)>.000015&&!reduced.matches){heroIndex+=heroVelocity*dt;heroVelocity*=Math.exp(-dt/150);positionHero();nextHeroMove=now+heroRestMs;}
@@ -275,18 +254,56 @@ if (viewport) {
   viewport.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const motion=animation();if(motion)shift(Number(motion.currentTime)+(e.key==='ArrowRight'?-1:1)*motion.effect.getTiming().duration*200/track.firstElementChild.offsetWidth);else viewport.scrollBy({left:e.key==='ArrowRight'?200:-200});}});
   const visibility=new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('offscreen',!e.isIntersecting)));visibility.observe(viewport);
 }
-// Keep the bottom of a tall hero pinned as the highlight slides over it.
-const projectHero = document.querySelector('.project-hero');
-function fitHero() {
-  projectHero.style.setProperty('--hold-top', Math.min(0, innerHeight - projectHero.offsetHeight) + 'px');
+// Measure in layout coordinates so transforms never feed back into the scroll position.
+const heroStack = document.querySelector('.hero-stack');
+const projectHero = heroStack.querySelector('.project-hero');
+const facts = projectHero.querySelector('.project-facts');
+const highlight = projectHero.nextElementSibling;
+let centerScroll, lift, travel, scrollPadding, lastProgress;
+
+function positionHighlight() {
+  const distance = scrollY - centerScroll;
+  const progress = Math.min(1, Math.max(0, distance / travel));
+  if (progress === lastProgress) return;
+  lastProgress = progress;
+
+  // Ease the hero toward 30% speed without ever pinning the copy.
+  const t = progress * travel;
+  const ramp = travel * .14;
+  const drift = .7 * (t < ramp ? t * t / (2 * ramp) : t - ramp / 2);
+  projectHero.style.translate = drift ? '0 ' + drift + 'px' : '';
+
+  // The highlight catches up with its normal position just as its scene takes over.
+  const shift = lift * (1 - progress * progress * (3 - 2 * progress));
+  highlight.style.translate = shift ? '0 ' + shift + 'px' : '';
+  highlight.style.scrollMarginTop = (shift - scrollPadding) + 'px';
 }
-new ResizeObserver(fitHero).observe(projectHero);
-addEventListener('resize',fitHero);
-fitHero();
+function measureHighlight() {
+  lastProgress = undefined;
+  if (reduced.matches || paused) {
+    removeEventListener('scroll', positionHighlight);
+    projectHero.style.translate = highlight.style.translate = highlight.style.scrollMarginTop = '';
+    return;
+  }
+  const middle = facts.offsetTop + facts.offsetHeight / 2;
+  centerScroll = heroStack.getBoundingClientRect().top + scrollY + middle - innerHeight / 2;
+  travel = Math.max(1, highlight.offsetTop - middle + innerHeight / 2);
+  lift = Math.max(0, innerHeight - travel);
+  scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  positionHighlight();
+  addEventListener('scroll', positionHighlight, {passive:true});
+}
+const heroSize = new ResizeObserver(measureHighlight);
+heroSize.observe(projectHero);
+heroSize.observe(facts);
+addEventListener('resize', measureHighlight);
+addEventListener('pageshow', measureHighlight);
+reduced.addEventListener('change', measureHighlight);
+measureHighlight();
 
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}}),{threshold:.1});
 document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));
-document.querySelector('.motion-toggle').onclick=e=>{paused=!paused;syncLoops();document.body.classList.toggle('motion-paused',paused);e.currentTarget.setAttribute('aria-pressed',String(paused));e.currentTarget.textContent=paused?'Play animations':'Pause animations';};
+document.querySelector('.motion-toggle').onclick=e=>{paused=!paused;syncLoops();measureHighlight();document.body.classList.toggle('motion-paused',paused);e.currentTarget.setAttribute('aria-pressed',String(paused));e.currentTarget.textContent=paused?'Play animations':'Pause animations';};
 
 document.getElementById('year').textContent=new Date().getFullYear();
 document.getElementById('socials').innerHTML=[['linkedin','LinkedIn','https://www.linkedin.com/in/angolluanjericho'],['upwork','Upwork','https://www.upwork.com/freelancers/~012f0e1a8ed2a07b6a'],['instagram','Instagram','https://www.instagram.com/echooest/']].map(([icon,title,url])=>`<a class="social-link" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${title} (opens in a new tab)"><img src="assets/tools/${icon}.svg" alt=""></a>`).join('');

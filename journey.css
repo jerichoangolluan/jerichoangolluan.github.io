@@ -1,24 +1,6 @@
-/* Project handoff */
-.flight-canvas, html.arriving:not(.landed)::before {
-  position:fixed; inset:0; width:100%; height:100%; z-index:10000;
-  pointer-events:none;
-}
-html.arriving:not(.landed):not(:has(.flight-canvas))::before {
-  content:"";background:#090909 var(--arrival-image) center / 100% 100% no-repeat;
-}
-html.departing, html.arriving {pointer-events:none}
-html.arriving:not(.landed) :is(.site-header,.project-hero,.hero-stack ~ *, .hero-stack > section:nth-child(2)) {opacity:0}
-html.arriving:not(.landed) .entrance-word {animation-play-state:paused!important}
-html.landed :is(.site-header,.project-intro,.project-facts) {animation:arrive-copy .5s ease-out both}
-html.landed .curve-card:not(:first-child) {animation:domino-in .43s cubic-bezier(.2,.7,.24,1) var(--domino-delay,0s) both}
-@keyframes domino-in {
-  from {opacity:0;translate:var(--domino-x) 9px;scale:.92 .75;filter:blur(7px)}
-  to {opacity:1;translate:0 0;scale:1;filter:none}
-}
-@keyframes arrive-copy {from {opacity:0;translate:0 .6rem} to {opacity:1;translate:0 0}}
 .hero-stack {position:relative;isolation:isolate}
-.hero-stack .project-hero {position:sticky;top:var(--hold-top,0);z-index:0}
-.hero-stack .project-facts {margin-block:clamp(36px,3vw,66px) clamp(105px,10vw,180px)}
+.hero-stack .project-hero {position:relative;z-index:0}
+.hero-stack .project-facts {margin-block:clamp(36px,3vw,66px) clamp(64px,16svh,200px)}
 .hero-stack > section:nth-child(2) {position:relative;z-index:2;box-shadow:0 -18px 55px #0003}
 @media (prefers-reduced-motion:no-preference) {
   .js .art-wait:not(.art-enter) {opacity:0}
@@ -117,7 +99,7 @@ html.landed .curve-card:not(:first-child) {animation:domino-in .43s cubic-bezier
 .aegis-lightbox:has(img[src$="monson-winter.webp"]) .lightbox-close {position:sticky;top:0;display:block;margin-left:auto;background:#111;border:0;z-index:1}
 @media(max-width:760px){.mail-stage{aspect-ratio:1}.mail-flight img{width:75%}}
 @media(prefers-reduced-motion:reduce){
-  .hero-stack .project-hero,.mood-scroll .mood-wall,.hero-stack .laptop-sticky {position:relative;top:0}
+  .mood-scroll .mood-wall,.hero-stack .laptop-sticky {position:relative;top:0}
   .hero-stack .laptop-scroll,.mood-scroll {height:auto}
   .mood-scroll .mood-wall {height:max(55vw,360px)}
   .hero-stack .laptop-sticky {height:min(85vw,100svh)}
