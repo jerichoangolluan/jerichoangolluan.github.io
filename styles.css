@@ -310,23 +310,20 @@ html{scroll-padding-top:112px}
   .portfolio-intro::before { position: absolute; opacity: .8; }
 }
 
-.project-curtain, html.curtain-ready::before, html.curtain-ready::after {
-  position:fixed;
-  inset:0;
-  z-index:2147483646;
-  background:var(--orange);
+/* Only project card navigations opt into the rising sheet. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  html.project-arrival::view-transition-group(root) { animation:none }
+  html.project-arrival::view-transition-old(root),
+  html.project-arrival::view-transition-new(root) { mix-blend-mode:normal }
+  html.project-arrival::view-transition-old(root) {animation:dim-work .78s ease-out both}
+  html.project-arrival::view-transition-new(root) {animation:project-rise .80s both;transform-origin:50% 100%}
+  html.project-leaving {animation:dim-work .22s ease-out both}
+  html.project-arrival.project-running:not(.live-swap) body {animation:project-rise .80s both}
+  @keyframes dim-work {to{filter:brightness(.23)}}
+  @keyframes project-rise {
+    0% {transform:translateY(101vh) scaleX(.78);animation-timing-function:cubic-bezier(.56,.02,.66,.55)}
+    45% {transform:translateY(62vh) scaleX(.88);animation-timing-function:cubic-bezier(.23,.62,.3,1)}
+    100% {transform:none}
+  }
 }
-html.curtain-ready::before, html.curtain-ready::after {
-  content:"";
-  height:calc(50% + 1px);
-  bottom:auto;
-  pointer-events:none;
-}
-html.curtain-ready::after {top:auto;bottom:0}
-html.curtain-open::before, html.curtain-open::after {
-  animation:open-curtain .48s cubic-bezier(.68,0,.18,1) both;
-}
-html.curtain-open::before {--travel:-101%}
-html.curtain-open::after {--travel:101%}
-@keyframes open-curtain {to{transform:translateY(var(--travel))}}
-html.curtain-ready .project-intro h1 .entrance-word {animation-delay:calc(.11s + var(--word-delay))}

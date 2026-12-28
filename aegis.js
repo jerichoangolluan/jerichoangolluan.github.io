@@ -127,6 +127,119 @@ let heroVelocity = 0, heroTween = null, nextHeroMove = performance.now() + heroR
 const visiblePanels = 9;
 const sidePanels = (visiblePanels - 1) / 2;
 const heroSpacing = () => curve.clientWidth * .072;
+// The first few designs bow sideways as one band. Draw scanlines from a
+// single flat strip, then hand the straight panels to the live 3D gallery.
+function makeRibbon(width, height, pitch, top) {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'entry-ribbon';
+  canvas.setAttribute('aria-hidden','true');
+  const flat = document.createElement('canvas');
+  const out = canvas.getContext('2d'), ink = flat.getContext('2d');
+  if (!out || !ink) return;
+  const density = Math.min(devicePixelRatio, 1.5, 1920 / width);
+  canvas.width = Math.round(width * density);
+  canvas.height = flat.height = Math.round(height * density);
+  canvas.style.height = height + 'px';
+  canvas.style.top = top + 'px';
+  flat.width = Math.ceil(pitch * 5 * density);
+  curve.append(canvas);
+  curve.classList.add('has-ribbon');
+  const panels = [-2,-1,0,1,2].map((slot,i) => {
+    const media = curveCards[(slot + curveCards.length) % curveCards.length].firstElementChild;
+    if (media instanceof HTMLImageElement) media.decoding = 'sync';
+    const x = i * pitch * density, w = .94 * pitch * density;
+    ink.fillStyle = '#191919';
+    ink.fillRect(x,0,w,flat.height);
+    return {media,x,w};
+  });
+  return {
+    draw(left, bow) {
+      for (const panel of panels) {
+        const {media,x,w} = panel;
+        if (panel.painted || media.complete === false || media.readyState < 2) continue;
+        const mw = media.naturalWidth || media.videoWidth;
+        const mh = media.naturalHeight || media.videoHeight;
+        if (!mw || !mh) continue;
+        // Clip the destination, since srcset reports density-adjusted dimensions.
+        const scale = w / Math.min(mw,mh);
+        ink.save();
+        ink.beginPath();
+        ink.rect(x,0,w,flat.height);
+        ink.clip();
+        ink.drawImage(media,x+(w-mw*scale)/2,(flat.height-mh*scale)/2,mw*scale,mh*scale);
+        ink.restore();
+        panel.painted = true;
+      }
+      out.clearRect(0,0,canvas.width,canvas.height);
+      for (let y=0; y<canvas.height; y++) {
+        const v = (y+.5) * 2 / canvas.height - 1;
+        const x = (left + bow * v * v) * density;
+        out.drawImage(flat,0,y,flat.width,1,x,y,flat.width,1);
+      }
+    },
+    remove() {
+      canvas.remove();
+      curve.classList.remove('has-ribbon');
+    }
+  };
+}
+
+let entrance;
+function startProjectEntry() {
+  const root = document.documentElement;
+  if (!root.classList.contains('project-arrival')) return;
+  const heading = document.querySelector('.project-intro h1');
+  const width = curve.clientWidth;
+  const pitch = width * (width < 620 ? .55 : .43);
+  const height = Math.min(pitch * .64, Math.max(pitch * .5, innerHeight * .32));
+  const top = heading.getBoundingClientRect().bottom - curve.getBoundingClientRect().top + 18;
+  const ribbon = makeRibbon(width,height,pitch,top);
+  entrance = {start:performance.now(), pitch, height, y:top+height/2-curve.clientHeight*.59, ribbon};
+  root.classList.add('project-opened','project-running');
+  updateProjectEntry(entrance.start);
+}
+function finishProjectEntry() {
+  if (!entrance) return;
+  entrance.ribbon?.remove();
+  entrance = null;
+  document.documentElement.classList.remove('project-arrival','project-running','live-swap');
+  curve.style.removeProperty('--entry-radius');
+  curve.style.removeProperty('--entry-zoom');
+  positionHero();
+  nextHeroMove = performance.now() + heroRestMs;
+}
+function updateProjectEntry(now) {
+  const elapsed = Math.max(0,now-entrance.start);
+  if (elapsed >= 2080 || reduced.matches || paused) return finishProjectEntry();
+  const {pitch,ribbon} = entrance;
+  const distance = curve.clientWidth/2 + 2.47*pitch;
+  const progress = Math.max(0,elapsed-455)/1625;
+  entrance.shift = distance * (1-progress)**3;
+  if (ribbon && elapsed < 1240) {
+    if (elapsed < 455) return;
+    const bow = Math.min(1, (1240-elapsed)/690);
+    if (elapsed >= 1050) {
+      entrance.arc = 0;
+      positionHero();
+    }
+    ribbon.draw(entrance.shift - distance + curve.clientWidth, pitch * .36 * bow**2);
+    return;
+  }
+  ribbon?.remove();
+  entrance.ribbon = null;
+  const t = Math.max(0,elapsed-1240)/840;
+  entrance.arc = t*t*(3-2*t);
+  curve.style.setProperty('--entry-radius', 5*entrance.arc+'px');
+  const zoom = .94 * pitch / entrance.height;
+  curve.style.setProperty('--entry-zoom', 1 + (zoom-1)*(1-entrance.arc)**2);
+  positionHero();
+}
+if (document.documentElement.classList.contains('project-arrival')) {
+  document.addEventListener('DOMContentLoaded',startProjectEntry,{once:true});
+  addEventListener('resize',finishProjectEntry);
+  addEventListener('pagehide',finishProjectEntry);
+}
+
 function positionHero() {
   const width = curve.clientWidth;
   const step = heroSpacing();
@@ -144,7 +257,14 @@ function positionHero() {
     const x = edgeX(slot) + Math.sign(slot) * extension * outer * outer * (3 - 2 * outer);
     // Keep the middle nearly flat, then open the upper edge more than the lower.
     const rise = sideRise * Math.pow(Math.max(0, Math.abs(x) * 2 / width - .12) / .88, 1.48);
-    return { x, y: -.2 * rise, height: centerHeight + 1.6 * rise };
+    const y = -.2 * rise, height = centerHeight + 1.6 * rise;
+    if (!entrance) return {x,y,height};
+    const {pitch, shift, y:bandY, height:bandHeight, arc=0} = entrance;
+    return {
+      x: (slot*pitch + shift)*(1-arc) + x*arc,
+      y: bandY*(1-arc) + y*arc,
+      height: bandHeight*(1-arc) + height*arc
+    };
   }
 
   curveCards.forEach((card, index) => {
@@ -169,7 +289,7 @@ function positionHero() {
     // Use the same smooth falloff for the image stretch and its defocus.
     const offset = (left.x + right.x) / width;
     const t = Math.min(1, Math.max(0, (Math.abs(offset) - .5) / .55));
-    const intensity = t * t * (3 - 2 * t);
+    const intensity = t * t * (3 - 2 * t) * (entrance ? entrance.arc || 0 : 1);
     card.style.setProperty('--edge-origin', offset < 0 ? 'right' : 'left');
     card.style.setProperty('--edge-stretch', 1 + .85 * intensity);
     card.style.setProperty('--edge-blur', 1.65 * intensity + 'px');
@@ -212,7 +332,8 @@ let lastHeroFrame=performance.now();
 function animateHero(now){
   const dt=Math.min(32,now-lastHeroFrame);lastHeroFrame=now;
   const available=!paused&&!modal.open&&!document.hidden;
-  if(available && !(heroDrag?.moved && now-heroDrag.lastTime < 90)){
+  if(entrance) updateProjectEntry(now);
+  else if(available && !(heroDrag?.moved && now-heroDrag.lastTime < 90)){
     if(Math.abs(heroVelocity)>.000015&&!reduced.matches){heroIndex+=heroVelocity*dt;heroVelocity*=Math.exp(-dt/150);positionHero();nextHeroMove=now+heroRestMs;}
     else if(heroTween){
       const t=Math.min(1,(now-heroTween.time)/heroSlideMs);

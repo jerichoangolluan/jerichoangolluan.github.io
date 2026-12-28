@@ -105,3 +105,25 @@
 .design-row .art-tile img { height:100%; object-fit:cover; }
 .design-row .art-tile:has(img[width="674"]) img { object-fit:contain; }
 @media (max-width:600px) { .design-row :is(.art-tile, img) { border-radius:4px; } }
+
+/* Project-card arrival. The heading lifts from a fixed baseline above the moving strip. */
+@media (prefers-reduced-motion:no-preference) {
+  .project-arrival:not(.project-running) :is(.project-intro,.site-header,.curve-gallery,.project-facts) {visibility:hidden}
+  .project-opened :is(.site-header,.project-intro) .entrance-word {animation:none;opacity:1}
+  .project-running .project-intro h1 {animation:title-lift .72s cubic-bezier(.16,.75,.19,1) .7s backwards}
+  .project-running .site-header {animation:details-in .5s ease-out 1s backwards}
+  .project-running .project-intro .eyebrow {animation:details-in .48s ease-out 1.05s backwards}
+  .project-running .project-description {animation:details-in .38s ease-out 1.57s backwards}
+  .project-running .project-intro .button {animation:details-in .32s ease-out 1.74s backwards}
+  .project-running .project-facts {animation:details-in .4s ease-out 1.59s backwards}
+  .project-running .curve-gallery {overflow:visible;pointer-events:none}
+  .project-running .curve-card {border-radius:var(--entry-radius,5px)}
+  .project-running .curve-card :is(img,video) {scale:1 var(--entry-zoom,1)}
+  .curve-gallery.has-ribbon .curve-card {opacity:0}
+  .entry-ribbon {position:absolute;left:0;width:100%;pointer-events:none}
+  @keyframes title-lift {
+    from {translate:0 110%;clip-path:inset(-.1em 0 100%)}
+    to {translate:0 0;clip-path:inset(-.1em 0 -.12em)}
+  }
+  @keyframes details-in {from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+}
