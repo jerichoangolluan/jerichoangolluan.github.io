@@ -28,8 +28,8 @@ const projectThumbnails = {
     "reload-adc9ce95e6"
   ],
   "postwork": [
+    "postwork-3b23589700",
     "postwork-9f9e327d18",
-    "postwork-4522599a31",
     "postwork-3fcc39280e",
     "postwork-b449779bd1",
     "postwork-ef67f6e6a6",

@@ -309,3 +309,24 @@ html{scroll-padding-top:112px}
   .home-light main { position: relative; }
   .portfolio-intro::before { position: absolute; opacity: .8; }
 }
+
+.project-curtain, html.curtain-ready::before, html.curtain-ready::after {
+  position:fixed;
+  inset:0;
+  z-index:2147483646;
+  background:var(--orange);
+}
+html.curtain-ready::before, html.curtain-ready::after {
+  content:"";
+  height:calc(50% + 1px);
+  bottom:auto;
+  pointer-events:none;
+}
+html.curtain-ready::after {top:auto;bottom:0}
+html.curtain-open::before, html.curtain-open::after {
+  animation:open-curtain .48s cubic-bezier(.68,0,.18,1) both;
+}
+html.curtain-open::before {--travel:-101%}
+html.curtain-open::after {--travel:101%}
+@keyframes open-curtain {to{transform:translateY(var(--travel))}}
+html.curtain-ready .project-intro h1 .entrance-word {animation-delay:calc(.11s + var(--word-delay))}

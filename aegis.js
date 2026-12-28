@@ -364,7 +364,51 @@ if (board) {
   });
   const stage=document.querySelector('.mail-stage');
   const email=stage.querySelector('img');
-  const replay=()=>{stage.classList.remove('play');void email.offsetHeight;stage.classList.add('play')};
+  const reader=stage.querySelector('.mail-reader');
+  let frame=0, destination=0;
+  function stopGlide(){
+    cancelAnimationFrame(frame);
+    frame=0;
+  }
+  function readEmail(){
+    stage.classList.add('is-readable');
+  }
+  email.addEventListener('animationend',event=>{
+    if(event.animationName==='email-tour') readEmail();
+  });
+  if(reduced.matches) readEmail();
+  reduced.addEventListener('change',()=>{if(reduced.matches) readEmail()});
+  const replay=()=>{
+    stopGlide();
+    reader.scrollTop=0;
+    stage.classList.remove('play','is-readable');
+    void email.offsetHeight;
+    stage.classList.add('play');
+  };
+  // Only smooth wheel input inside the finished preview. Touch and keys scroll natively.
+  function glide(){
+    const remaining=destination-reader.scrollTop;
+    if(Math.abs(remaining)<3){
+      reader.scrollTop=destination;
+      frame=0;
+      return;
+    }
+    reader.scrollTop+=remaining*.22;
+    frame=requestAnimationFrame(glide);
+  }
+  stage.addEventListener('wheel',event=>{
+    if(!stage.classList.contains('is-readable') || event.ctrlKey || !event.deltaY || reduced.matches || paused) return;
+    const limit=reader.scrollHeight-reader.clientHeight;
+    if(event.deltaY>0 ? reader.scrollTop>=limit-1 : reader.scrollTop<=0) return;
+    event.preventDefault();
+    const unit=event.deltaMode===1?16:event.deltaMode===2?reader.clientHeight:1;
+    if(!frame || (destination-reader.scrollTop)*event.deltaY<0) destination=reader.scrollTop;
+    destination=Math.min(limit,Math.max(0,destination+event.deltaY*unit));
+    if(!frame) frame=requestAnimationFrame(glide);
+  },{passive:false});
+  reader.addEventListener('pointerdown',stopGlide);
+  reader.addEventListener('keydown',stopGlide);
+  new ResizeObserver(stopGlide).observe(reader);
   stage.querySelector('.mail-replay').addEventListener('click',replay);
   new IntersectionObserver(([entry])=>{
     stage.classList.toggle('offscreen',!entry.isIntersecting);
