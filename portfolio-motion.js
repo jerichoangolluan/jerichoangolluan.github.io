@@ -52,10 +52,47 @@
   experience?.addEventListener('stats-visible', () => shuffleTotals(experience), {once:true});
   const totals = document.querySelector('.project-totals');
   if (totals) {
+    // The slow float owns CSS translate. Let the pointer pull each tilted card
+    // independently after its entrance, even over the click-through gallery.
+    const hero = totals.closest('.project-hero');
+    const mouse = matchMedia('(any-hover: hover) and (any-pointer: fine)');
+    const cards = Array.from(totals.children);
+    let frame, idle, x, y;
+    function relax() {
+      clearTimeout(idle);
+      cancelAnimationFrame(frame);
+      frame = 0;
+      for (const card of cards) card.style.removeProperty('--pull');
+    }
+    function attract() {
+      frame = 0;
+      const boxes = cards.map(card => card.getBoundingClientRect());
+      cards.forEach((card, i) => {
+        const box = boxes[i];
+        const dx = x - box.left - box.width / 2;
+        const dy = y - box.top - box.height / 2;
+        const reach = Math.min(20, innerWidth * .016) / Math.hypot(135, dx, dy);
+        card.style.setProperty('--pull', 'translate(' + (dx * reach).toFixed(2) +
+          'px,' + (dy * reach * .78).toFixed(2) + 'px)');
+      });
+    }
+    hero.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || !mouse.matches || e.buttons || reduced.matches ||
+          document.body.classList.contains('motion-paused') || !totals.classList.contains('dealt')) return;
+      x = e.clientX;
+      y = e.clientY;
+      if (!frame) frame = requestAnimationFrame(attract);
+      clearTimeout(idle);
+      idle = setTimeout(relax, 520);
+    }, {passive:true});
+    hero.addEventListener('pointerleave', relax);
+    hero.addEventListener('pointerdown', relax);
+    reduced.addEventListener('change', relax);
+    window.addEventListener('blur', relax);
+
     totals.classList.add('dealing');
     function dealCards() {
       const button = document.querySelector('.project-intro .button').getBoundingClientRect();
-      const cards = Array.from(totals.children);
       const boxes = cards.map(card => card.getBoundingClientRect());
       totals.classList.remove('dealing');
       totals.classList.add('dealt');
@@ -71,7 +108,7 @@
           {transform:'translate('+dx+'px,'+dy+'px) scale(.42,.08)', opacity:0},
           {offset:.31, transform:'translate('+dx*.64+'px,'+(dy*.66-24)+'px) perspective(500px) rotateX(44deg) rotate('+side*16+'deg) scale(.83)', opacity:.98},
           {offset:.8, transform:'translate('+(-dx*.025)+'px,-6px) rotate('+side*10+'deg) scale(1.02)', opacity:1},
-          {transform:'rotate(var(--tilt))', opacity:1}
+          {transform:'var(--pull, translate(0,0)) rotate(var(--tilt))', opacity:1}
         ], {delay, duration:990, easing:'cubic-bezier(.33,.52,.24,1)', fill:'backwards'});
         // Blur along the travel axis, then bring the text into focus before the card settles.
         const fx = document.createElementNS('http://www.w3.org/2000/svg','svg');

@@ -32,7 +32,7 @@
   text-shadow: 0 1px 4px #230b0259;
   box-shadow: 0 14px 32px #0006, 0 4px 24px #ff651a1c, inset 0 1px 1px #ffcfab77;
   --tilt: -8deg;
-  transform: rotate(var(--tilt));
+  transform: var(--pull, translate(0,0)) rotate(var(--tilt));
   animation: stat-float 4.4s ease-in-out infinite alternate paused;
 }
 .project-totals div:last-child {
@@ -53,7 +53,11 @@
 @keyframes stat-float { from {translate: 0 -7px} to {translate: 0 7px} }
 @media (prefers-reduced-motion:no-preference) {
   .project-arrival .project-totals, .project-totals.dealing {visibility:hidden}
-  body:not(.motion-paused) .project-totals.dealt div {animation-play-state:running}
+  body:not(.motion-paused) .project-totals.dealt div {
+    animation-play-state: running;
+    transition: transform .42s cubic-bezier(.2,.75,.2,1);
+  }
+  body:not(.motion-paused) .project-totals.dealt div:last-child {transition-duration:.32s}
 }
 .project-intro .button {position:relative; z-index:1}
 @media (min-width:761px) and (max-width:1060px) {

@@ -375,7 +375,10 @@ html{scroll-padding-top:112px}
   82%,100% {transform:translateY(-50%) scale(2.65);opacity:0}
 }
 .motion-paused .availability::after, .intro-playing .availability::after {animation-play-state:paused}
-.main-nav .button {gap:10px}
+.main-nav .button, .hero-button, .project-intro .button {gap:10px}
+@media (prefers-reduced-motion:no-preference) {
+  :is(.hero-button,.project-intro .button):is(:hover,:focus-visible) .arrow {transform:translateY(3px)}
+}
 .nav-arrow {font-size:1.15em;line-height:1;transition:transform .25s var(--ease)}
 .main-nav .button:is(:hover,:focus-visible) .nav-arrow {transform:translate(2px,-2px)}
 @media(max-width:760px) {
