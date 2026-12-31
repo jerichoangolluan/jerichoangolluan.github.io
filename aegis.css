@@ -83,7 +83,8 @@
   border-radius: 5px;
 }
 @media (max-width: 760px) {
-  .curve-gallery { margin-top: -15px; }
+  .curve-gallery { margin-top: -15px; height: max(215px, 57vw); }
+  .project-description { line-height: 1.45; max-width: min(88%, 360px); }
   .project-facts .swatches { margin-right: .45em; }
 }
 .more-projects .project-image { aspect-ratio: 1; }

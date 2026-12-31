@@ -111,7 +111,17 @@ new IntersectionObserver(([entry]) => {
   syncSlides();
 }, {rootMargin:'120px'}).observe(projectGrid);
 reducedMotion.addEventListener('change', syncSlides);
-document.getElementById('service-list').innerHTML = services.map((service,index) => `<button class="service-item${index === 0 ? ' active' : ''}" data-service="${index}"${index === 0 ? ' aria-current="true"' : ''}>${escapeHTML(service)}</button>`).join('');
+const serviceList = document.getElementById('service-list');
+services.forEach(service => {
+  const link = document.createElement('a');
+  const subject = encodeURIComponent('Project inquiry — ' + service);
+  const body = encodeURIComponent('Hi Jericho,\r\n\r\nI’m interested in ' + service + '. Could you share your availability, rates, and what you need to get started?\r\n\r\nThanks!');
+  link.href = 'mailto:angolluan.jericho@gmail.com?subject=' + subject + '&body=' + body;
+  link.className = 'service-item';
+  link.textContent = service;
+  link.setAttribute('aria-label', 'Email Jericho about ' + service);
+  serviceList.append(link);
+});
 loopContent('experience-track',experience.map(item => `<div class="experience-item"><time>${escapeHTML(item.date)}</time><strong>${escapeHTML(item.company)}</strong><span>${escapeHTML(item.role)}</span></div>`).join(''));
 loopContent('tools-track',tools.map(tool => `<div class="tool-card"><div class="tool-icon ${tool.icon || ''}">${tool.icon ? `<img src="assets/tools/${tool.icon}.svg" alt="" loading="lazy">` : ''}<span class="tool-fallback ${tool.icon || ''}"${tool.icon ? ' hidden' : ''}>${escapeHTML(tool.mark)}</span></div><span>${escapeHTML(tool.name)}</span></div>`).join(''));
 document.getElementById('socials').innerHTML = socials.map(social => `<a class="social-link" href="${social.url}" target="_blank" rel="noopener noreferrer" aria-label="${social.name} (opens in a new tab)"><img src="assets/tools/${social.icon}.svg" alt=""><span class="social-text" hidden>${social.mark}</span></a>`).join('');
@@ -281,7 +291,6 @@ document.querySelectorAll('.marquee-window').forEach(viewport => {
 
 const serviceSection = document.querySelector('.services');
 const serviceWindow = document.querySelector('.service-window');
-const serviceList = document.querySelector('.service-list');
 const serviceItems = [...document.querySelectorAll('.service-item')];
 function serviceProgress() {
   const bounds = serviceSection.getBoundingClientRect();
@@ -291,7 +300,6 @@ function serviceProgress() {
 function updateServices() {
   if (smallScreen.matches || reducedMotion.matches) { serviceList.style.transform = ''; return; }
   const progress = serviceProgress();
-  const index = Math.min(services.length-1,Math.floor(progress*services.length));
   const firstCenter = serviceItems[0].offsetTop + serviceItems[0].offsetHeight / 2;
   const lastCenter = serviceItems.at(-1).offsetTop + serviceItems.at(-1).offsetHeight / 2;
   const center = firstCenter + (lastCenter-firstCenter)*Math.min(1,progress*1.15);
@@ -305,11 +313,12 @@ window.addEventListener('scroll',scheduleServices,{passive:true});
 window.addEventListener('resize',scheduleServices);
 reducedMotion.addEventListener('change',scheduleServices);
 smallScreen.addEventListener('change',scheduleServices);
-serviceItems.forEach((item,i) => item.addEventListener('click',()=>{
-  if(smallScreen.matches || reducedMotion.matches){serviceItems.forEach((entry,j)=>{entry.classList.toggle('active',i===j);if(i===j)entry.setAttribute('aria-current','true');else entry.removeAttribute('aria-current');});return;}
+serviceItems.forEach((item,i) => item.addEventListener('focus',()=>{
+  if (!item.matches(':focus-visible') || smallScreen.matches || reducedMotion.matches) return;
+  serviceWindow.scrollTop = 0;
   const start = serviceSection.getBoundingClientRect().top + window.scrollY;
   const distance = serviceSection.offsetHeight - window.innerHeight;
-  window.scrollTo({top:start+distance*(i/(services.length-1))/1.15,behavior:'smooth'});
+  window.scrollTo({top:start+distance*(i/(services.length-1))/1.15,behavior:'instant'});
 }));
 document.fonts.ready.then(scheduleServices);
 updateServices();

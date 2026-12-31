@@ -117,12 +117,12 @@
       lastRole = nextRole;
     }
     if (!ready) {
-      const t = Math.min(1, Math.max(0,elapsed / 5100));
+      const t = Math.min(1, Math.max(0,elapsed / 2350));
       const percent = 100 * t * (.75 + .25*t);
       const label = Math.floor(percent) + '%';
       if (progress.textContent !== label) progress.textContent = label;
       water.style.transform = 'translateY(' + (100 - percent) + '%)';
-      if (elapsed >= 5500) {
+      if (elapsed >= 2500) {
         ready = true;
         status.textContent = 'Portfolio ready';
         progress.textContent = 'Enter portfolio ↗';

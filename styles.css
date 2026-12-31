@@ -24,7 +24,12 @@
    Separate gradients here would create a seam at the bottom of the hero. */
 main{background:radial-gradient(ellipse 48vw 1000px at 0 1200px,#383838 0%,#1a1a1a 35%,#090909 80%)}
 .hero + .dark-world{background:transparent}
-.hero{border-radius:0 0 clamp(38px,5vw,96px) clamp(38px,5vw,96px)}
+.hero{width:100%;border-radius:0 0 clamp(38px,5vw,96px) clamp(38px,5vw,96px)}
+@media (min-width:761px) and (max-width:990px) {
+  .hero h1 {font-size: 7.6vw}
+  .hero-copy {top: 27%}
+  .hero-statement {font-size: 17px}
+}
 .marquee-window{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .marquee-window.is-dragging{cursor:grabbing}
 .marquee-window.is-pressed .marquee-track{animation-play-state:paused}
@@ -186,7 +191,7 @@ html{scroll-padding-top:112px}
   to { opacity: 1; filter: none; transform: none; }
 }
 #intro-name {
-  font-size: min(3.75vw,6.35vh,76px);
+  font-size: min(3.2vw,5.4vh,65px);
   font-weight: 460;
   line-height: 1.08;
   letter-spacing: -.065em;
@@ -219,7 +224,7 @@ html{scroll-padding-top:112px}
 }
 .intro-dot { margin: 0 .32em; width: 3px; height: 3px; background: var(--orange); border-radius: 50%; }
 @media (max-aspect-ratio: 93/100) {
-  #intro-name { font-size: 6.9vw; }
+  #intro-name { font-size: 6.1vw; }
   .intro-description { font-size: clamp(11px,3.25vw,17px); }
   .portfolio-intro canvas {
     mask-image: linear-gradient(black 26%, transparent 40% 60%, black 74%);
@@ -326,4 +331,27 @@ html{scroll-padding-top:112px}
     45% {transform:translateY(62vh) scaleX(.88);animation-timing-function:cubic-bezier(.23,.62,.3,1)}
     100% {transform:none}
   }
+}
+
+.service-hint { margin-top: 18px; color: #b6b6b6; font-size: 14px; line-height: 1.45; }
+.service-item { gap: 14px; color: #aaa; }
+.service-item::after { content: '↗'; margin-left: auto; font-size: .85em; transition: transform .2s; }
+.service-item:is(:hover,:focus-visible)::after { transform: translate(2px,-2px); }
+.service-item:focus-visible { outline-offset: -2px; color: var(--orange); }
+.contact-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.contact .upwork-link { background: #171412; border: 1px solid #ffffff47; }
+.contact .upwork-link:hover { background: #312821; }
+@media (max-width: 1100px) {
+  .contact-actions { flex-wrap: wrap; }
+}
+@media (max-width: 760px) {
+  .service-hint { margin-top: 12px; }
+  .services-heading h2, .contact h2, .project-description { text-wrap: balance; }
+  .contact { scroll-margin-top: 60px; }
+  .service-item { min-height: 68px; color: #dbdbdb; }
+  .contact-links { width: 100%; display: grid; }
+  .contact-links .button { justify-content: center; }
+  .contact .email-control { flex-wrap: wrap; max-width: 100%; }
+  .stats { gap: min(7vw,35px); }
+  .stats > div { min-width: 0; }
 }

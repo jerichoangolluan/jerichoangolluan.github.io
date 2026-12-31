@@ -18,7 +18,7 @@
   const icons = (...names) => names.map(name =>
     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[name]}"/></svg>`
   ).join('');
-  const photo = id => `<img class="post-photo" src="assets/adsflova/png${id}.webp" alt="" draggable="false">`;
+  const photo = id => `<img class="post-photo" loading="lazy" decoding="async" src="assets/adsflova/small/png${id}.webp" alt="" draggable="false">`;
   const actions = '<div class="social-actions">' + icons('heart','chat','send','save') + '</div>';
   const orbit = [217, 336, 194, '435-v2', 270, 99, 344, 100];
   const posts = [[310,'BX99'],['421-v2','ACE66'],[219,'BX99'],[444,'ACE66']];

@@ -43,6 +43,7 @@ if (!curve.hasAttribute('data-curated')) for (const image of document.querySelec
   if (stills.has(image.src)) continue;
   const card = image.closest('.art-tile').cloneNode(true);
   card.className = 'curve-card';
+  if (image.hasAttribute('srcset')) card.querySelector('img').sizes = '(max-width: 760px) 205px, 30vw';
   stills.set(image.src, card);
 }
 
@@ -124,9 +125,7 @@ let heroIndex = 0, heroDrag = null;
 const heroSlideMs = 580, heroRestMs = 800;
 let heroVelocity = 0, heroTween = null, nextHeroMove = performance.now() + heroRestMs;
 // Sample both edges of each panel on the same continuous perspective wall.
-const visiblePanels = 9;
-const sidePanels = (visiblePanels - 1) / 2;
-const heroSpacing = () => curve.clientWidth * .072;
+const heroSpacing = () => curve.clientWidth * (curve.clientWidth <= 760 ? .16 : .072);
 // The first few designs bow sideways as one band. Draw scanlines from a
 // single flat strip, then hand the straight panels to the live 3D gallery.
 function makeRibbon(width, height, pitch, top) {
@@ -242,9 +241,11 @@ if (document.documentElement.classList.contains('project-arrival')) {
 
 function positionHero() {
   const width = curve.clientWidth;
+  const visiblePanels = width <= 760 ? 5 : 9;
+  const sidePanels = (visiblePanels - 1) / 2;
   const step = heroSpacing();
   const bend = .39;
-  const centerHeight = Math.max(44, width * .105);
+  const centerHeight = width * (width <= 760 ? .194 : .105);
   const sideRise = Math.max(65, width * .215);
   const edgeX = slot => step * Math.sinh(bend * slot) / bend;
   // Put the inner edge of a departing panel at the viewport boundary
