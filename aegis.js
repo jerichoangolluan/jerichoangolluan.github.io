@@ -55,6 +55,8 @@ ads.forEach((ad, i) => {
   card.className = 'curve-card';
   card.dataset.image = '';
   card.setAttribute('aria-label', 'Enlarge ' + ad.getAttribute('aria-label'));
+  // Keep the poster visible while the browser decodes the first frame.
+  if (ad.poster) card.style.background = 'center / cover url("' + ad.poster + '")';
   card.append(ad.cloneNode(true));
   const after = Math.round((i + 1) * stills.size / (ads.length + 1));
   curveCards.splice(after + i, 0, card);

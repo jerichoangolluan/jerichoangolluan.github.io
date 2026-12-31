@@ -1,6 +1,69 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const progress = document.querySelector('.reading-progress');
+  if (progress) {
+    function updateProgress() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      progress.style.transform = 'scaleX(' + ratio + ')';
+    }
+    new ResizeObserver(updateProgress).observe(document.body);
+    addEventListener('scroll', updateProgress, {passive:true});
+    addEventListener('resize', updateProgress);
+    addEventListener('pageshow', updateProgress);
+    updateProgress();
+  }
   if (reduced.matches) return;
+
+  function shuffleTotals(stats) {
+    if (reduced.matches || document.body.classList.contains('motion-paused')) return;
+    const counters = [...stats.querySelectorAll('strong,dd')].map(node => {
+      const final = node.textContent;
+      node.innerHTML = '<span class="sr-only">' + final + '</span><span aria-hidden="true"></span>';
+      return {node, final, digit:node.lastChild};
+    });
+    const start = performance.now();
+    let last = -1;
+    function change(now) {
+      const elapsed = now - start;
+      if (elapsed >= 1000 || reduced.matches || document.body.classList.contains('motion-paused')) {
+        for (const {node,final} of counters) node.textContent = final;
+        return;
+      }
+      const tick = Math.floor(elapsed / 66);
+      if (tick !== last) {
+        last = tick;
+        for (const {digit,final} of counters) {
+          let value;
+          do { value = final.replace(/[0-9]/g, () => 1 + Math.floor(Math.random() * 9)); } while (digit.textContent === value);
+          digit.textContent = value;
+        }
+      }
+      requestAnimationFrame(change);
+    }
+    change(start);
+  }
+
+  const experience = document.querySelector('.stats');
+  experience?.addEventListener('stats-visible', () => shuffleTotals(experience), {once:true});
+  const totals = document.querySelector('.project-totals');
+  if (totals) {
+    const onScreen = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      onScreen.disconnect();
+      shuffleTotals(totals);
+    });
+    // The ribbon is still moving across the page until the hero finishes opening.
+    const root = document.documentElement;
+    if (root.classList.contains('project-arrival')) {
+      const arrival = new MutationObserver(() => {
+        if (root.classList.contains('project-arrival')) return;
+        arrival.disconnect();
+        onScreen.observe(totals);
+      });
+      arrival.observe(root,{attributes:true, attributeFilter:['class']});
+    } else onScreen.observe(totals);
+  }
 
   const textSelector = [
     'h1', 'h2', 'p', '.project-label strong', '.project-label small', '.stats div > span',

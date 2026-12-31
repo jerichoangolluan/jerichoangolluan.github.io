@@ -355,3 +355,22 @@ html{scroll-padding-top:112px}
   .stats { gap: min(7vw,35px); }
   .stats > div { min-width: 0; }
 }
+
+.availability {
+  display:inline-flex; align-items:center; gap:9px;
+  font-size:14px; color:#f0efec; letter-spacing:-.02em;
+}
+.availability::before {
+  content:''; flex:none; width:7px; height:7px; border-radius:50%;
+  background:#6de69b; box-shadow:0 0 10px #68de9399;
+}
+.resume-download {margin-top:34px}
+@media(max-width:760px) {
+  .main-nav.open .entrance-word {opacity:1;filter:none;transform:none;animation:none}
+}
+@media(min-width:761px) and (max-width:1000px) {
+  .site-header .main-nav {gap:16px}
+  .availability {font-size:12px;gap:6px}
+  .site-header .main-nav .button {padding-inline:15px;font-size:14px}
+  .site-header .wordmark {font-size:18px}
+}

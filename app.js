@@ -185,35 +185,6 @@ document.querySelectorAll('.tool-icon img,.social-link img').forEach(img => {
 });
 
 
-function spinExperience(stats) {
-  if (reducedMotion.matches || document.body.classList.contains('motion-paused')) return;
-  const counters = [...stats.querySelectorAll('strong')].map(node => {
-    const final = node.textContent;
-    node.innerHTML = '<span class="sr-only">' + final + '</span><span aria-hidden="true"></span>';
-    return {node, final, digit:node.lastChild};
-  });
-  const start = performance.now();
-  let last = -1;
-  function change(now) {
-    const elapsed = now - start;
-    if (elapsed >= 1000 || reducedMotion.matches || document.body.classList.contains('motion-paused')) {
-      for (const {node,final} of counters) node.textContent = final;
-      return;
-    }
-    const tick = Math.floor(elapsed / 66);
-    if (tick !== last) {
-      last = tick;
-      for (const {digit} of counters) {
-        let value;
-        do { value = (1 + Math.floor(Math.random() * 9)) + '+'; } while (digit.textContent === value);
-        digit.textContent = value;
-      }
-    }
-    requestAnimationFrame(change);
-  }
-  change(start);
-}
-
 const smallScreen = window.matchMedia('(max-width: 760px)');
 const pendingReveals = new Map();
 const revealObserver = new IntersectionObserver(entries => {
@@ -224,7 +195,7 @@ const revealObserver = new IntersectionObserver(entries => {
     if (entry.intersectionRatio < .2) continue;
     const timer = setTimeout(() => {
       element.classList.add('visible');
-      if (element.matches('.stats')) spinExperience(element);
+      if (element.matches('.stats')) element.dispatchEvent(new Event('stats-visible'));
       revealObserver.unobserve(element);
       pendingReveals.delete(element);
     }, element.matches('.project-card') ? 160 : 420);
