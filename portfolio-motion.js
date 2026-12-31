@@ -15,7 +15,7 @@
   }
   if (reduced.matches) return;
 
-  function shuffleTotals(stats) {
+  function shuffleTotals(stats, duration = 1000) {
     if (reduced.matches || document.body.classList.contains('motion-paused')) return;
     const counters = [...stats.querySelectorAll('strong,dd')].map(node => {
       const final = node.textContent;
@@ -26,7 +26,7 @@
     let last = -1;
     function change(now) {
       const elapsed = now - start;
-      if (elapsed >= 1000 || reduced.matches || document.body.classList.contains('motion-paused')) {
+      if (elapsed >= duration || reduced.matches || document.body.classList.contains('motion-paused')) {
         for (const {node,final} of counters) node.textContent = final;
         return;
       }
@@ -35,7 +35,11 @@
         last = tick;
         for (const {digit,final} of counters) {
           let value;
-          do { value = final.replace(/[0-9]/g, () => 1 + Math.floor(Math.random() * 9)); } while (digit.textContent === value);
+          const [number, scale] = final.split('/');
+          do {
+            value = number.replace(/[0-9]/g, () => 1 + Math.floor(Math.random() * 9));
+            if (scale) value += '/' + scale;
+          } while (digit.textContent === value);
           digit.textContent = value;
         }
       }
@@ -48,10 +52,45 @@
   experience?.addEventListener('stats-visible', () => shuffleTotals(experience), {once:true});
   const totals = document.querySelector('.project-totals');
   if (totals) {
+    totals.classList.add('dealing');
+    function dealCards() {
+      const button = document.querySelector('.project-intro .button').getBoundingClientRect();
+      const cards = Array.from(totals.children);
+      const boxes = cards.map(card => card.getBoundingClientRect());
+      totals.classList.remove('dealing');
+      totals.classList.add('dealt');
+      if (reduced.matches || document.body.classList.contains('motion-paused')) return;
+
+      cards.forEach((card, i) => {
+        const box = boxes[i];
+        const dx = button.left + button.width/2 - box.left - box.width/2;
+        const dy = button.top + button.height/2 - box.top - box.height/2;
+        const side = dx > 0 ? -1 : 1;
+        const delay = (root.classList.contains('project-opened') ? 80 : 610) + i * 165;
+        const flight = card.animate([
+          {transform:'translate('+dx+'px,'+dy+'px) scale(.42,.08)', opacity:0, filter:'blur(10px)'},
+          {offset:.32, transform:'translate('+dx*.59+'px,'+(dy*.61-24)+'px) perspective(500px) rotateX(44deg) rotate('+side*16+'deg) scale(.83)', opacity:.94, filter:'blur(3px)'},
+          {offset:.76, transform:'translate('+(-dx*.025)+'px,-6px) rotate('+side*10+'deg) scale(1.02)', opacity:1, filter:'blur(0px)'},
+          {transform:'rotate(var(--tilt))', filter:'blur(0px)', opacity:1}
+        ], {delay, duration:840, easing:'cubic-bezier(.22,.62,.28,1)', fill:'backwards'});
+        const timer = setTimeout(() => shuffleTotals(card, 1800), delay + 45);
+        function settle() {
+          clearTimeout(timer);
+          flight.cancel();
+        }
+        const pause = document.querySelector('.motion-toggle');
+        pause?.addEventListener('click', settle);
+        reduced.addEventListener('change', settle);
+        flight.finished.catch(() => {}).finally(() => {
+          pause?.removeEventListener('click', settle);
+          reduced.removeEventListener('change', settle);
+        });
+      });
+    }
     const onScreen = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       onScreen.disconnect();
-      shuffleTotals(totals);
+      dealCards();
     });
     // The ribbon is still moving across the page until the hero finishes opening.
     const root = document.documentElement;

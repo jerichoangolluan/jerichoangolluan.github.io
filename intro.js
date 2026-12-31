@@ -125,7 +125,7 @@
       if (elapsed >= 2500) {
         ready = true;
         status.textContent = 'Portfolio ready';
-        progress.textContent = 'Enter portfolio ↗';
+        progress.textContent = 'Enter portfolio';
         capsule.disabled = false;
         capsule.focus({preventScroll:true, focusVisible:false});
       }

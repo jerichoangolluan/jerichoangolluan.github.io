@@ -23,23 +23,26 @@
   flex-direction: column;
   align-items: center;
   padding: clamp(12px,1vw,17px) 12px;
-  color: #492316;
+  color: #281004;
   border-radius: 14px;
-  background: linear-gradient(150deg,#fff5e9f7,#ffceb2f7);
-  border: 1px solid #fff9;
-  box-shadow: 0 14px 32px #0004, inset 0 1px 1px #fffc;
-  rotate: -8deg;
-  animation: stat-float 4.4s ease-in-out infinite alternate;
+  background: linear-gradient(145deg,#ffb665f5 0%,#ff823af5 48%,#ff651af0 83%,#ff904af5);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid #ffc791aa;
+  box-shadow: 0 14px 32px #0005, 0 6px 25px #ff651a20, inset 0 1px 1px #fff9;
+  --tilt: -8deg;
+  transform: rotate(var(--tilt));
+  animation: stat-float 4.4s ease-in-out infinite alternate paused;
 }
 .project-totals div:last-child {
   left: auto;
   right: 19%;
   top: -.8vw;
-  rotate: 7deg;
+  --tilt: 7deg;
   animation-duration: 3.7s;
   animation-delay: -2.9s;
 }
-.project-totals dt { font-size: clamp(13px,.94vw,16px); font-weight: 520; line-height: 1.22; text-wrap: balance; }
+.project-totals dt { font-size: clamp(13px,.94vw,16px); font-weight: 560; line-height: 1.22; text-wrap: balance; }
 .project-totals dd {
   order: -1; margin: 0 0 5px;
   font-size: clamp(30px,2.35vw,42px);
@@ -47,14 +50,11 @@
   font-weight: 650; font-variant-numeric: tabular-nums;
 }
 @keyframes stat-float { from {translate: 0 -7px} to {translate: 0 7px} }
-.motion-paused .project-totals div {animation-play-state: paused}
 @media (prefers-reduced-motion:no-preference) {
-  .project-totals {animation:stat-rise .45s .36s backwards}
-  .project-arrival .project-totals {visibility:hidden}
-  .project-opened:not(.project-arrival) .project-totals {animation:stat-arrival .48s backwards}
-  @keyframes stat-rise {from {opacity:0; transform:translateY(14px); filter:blur(6px)}}
-  @keyframes stat-arrival {from {opacity:0; transform:translateY(14px); filter:blur(6px)}}
+  .project-arrival .project-totals, .project-totals.dealing {visibility:hidden}
+  body:not(.motion-paused) .project-totals.dealt div {animation-play-state:running}
 }
+.project-intro .button {position:relative; z-index:1}
 @media (min-width:761px) and (max-width:1060px) {
   .project-totals div {left:13%; top:-7vw;width:132px}
   .project-totals div:last-child {right:13%;top:-5vw}
@@ -62,10 +62,12 @@
 @media (max-width:760px) {
   .project-totals {position:relative;inset:auto;display:flex;align-items:center;justify-content:center;gap:5vw;margin:30px auto 25px}
   .project-totals div, .project-totals div:last-child {position:relative;inset:auto;width:min(40vw,156px);padding:11px 8px;border-radius:12px}
-  .project-totals div {rotate:-5deg}
-  .project-totals div:last-child {rotate:5deg}
+  .project-totals div {--tilt:-5deg}
+  .project-totals div:last-child {--tilt:5deg}
   .project-totals dt {font-size:13px}
   .project-totals dd {font-size:28px}
+  .project-totals div {justify-content:center}
+  .project-totals {align-items:stretch}
 }
 .hero-stack > section:nth-child(2) {position:relative;z-index:2;box-shadow:0 -18px 55px #0003}
 @media (prefers-reduced-motion:no-preference) {
