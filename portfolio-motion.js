@@ -68,11 +68,40 @@
         const side = dx > 0 ? -1 : 1;
         const delay = (root.classList.contains('project-opened') ? 80 : 610) + i * 165;
         const flight = card.animate([
-          {transform:'translate('+dx+'px,'+dy+'px) scale(.42,.08)', opacity:0, filter:'blur(10px)'},
-          {offset:.32, transform:'translate('+dx*.59+'px,'+(dy*.61-24)+'px) perspective(500px) rotateX(44deg) rotate('+side*16+'deg) scale(.83)', opacity:.94, filter:'blur(3px)'},
-          {offset:.76, transform:'translate('+(-dx*.025)+'px,-6px) rotate('+side*10+'deg) scale(1.02)', opacity:1, filter:'blur(0px)'},
-          {transform:'rotate(var(--tilt))', filter:'blur(0px)', opacity:1}
-        ], {delay, duration:840, easing:'cubic-bezier(.22,.62,.28,1)', fill:'backwards'});
+          {transform:'translate('+dx+'px,'+dy+'px) scale(.42,.08)', opacity:0},
+          {offset:.31, transform:'translate('+dx*.64+'px,'+(dy*.66-24)+'px) perspective(500px) rotateX(44deg) rotate('+side*16+'deg) scale(.83)', opacity:.98},
+          {offset:.8, transform:'translate('+(-dx*.025)+'px,-6px) rotate('+side*10+'deg) scale(1.02)', opacity:1},
+          {transform:'rotate(var(--tilt))', opacity:1}
+        ], {delay, duration:990, easing:'cubic-bezier(.33,.52,.24,1)', fill:'backwards'});
+        // Blur along the travel axis, then bring the text into focus before the card settles.
+        const fx = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        const id = 'paper-blur-' + i;
+        fx.setAttribute('width', '0');
+        fx.setAttribute('height', '0');
+        fx.setAttribute('aria-hidden', 'true');
+        fx.style.position = 'absolute';
+        fx.innerHTML = '<defs><filter id="'+id+'" x="-70%" y="-70%" width="240%" height="240%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0"/></filter></defs>';
+        document.body.append(fx);
+        const blur = fx.querySelector('feGaussianBlur');
+        const horizontal = Math.abs(dx) > Math.abs(dy);
+        let frame;
+        function trackBlur() {
+          const t = flight.effect.getComputedTiming().progress ?? 1;
+          if (t >= .85) return clearBlur();
+          if (t > 0) {
+            const k = Math.min(1,(.85-t)/.47);
+            const x = horizontal ? 19 : 4, y = horizontal ? 4 : 14;
+            blur.setAttribute('stdDeviation', (x*k).toFixed(1)+' '+(y*k).toFixed(1));
+            card.style.filter = 'url(#'+id+')';
+          }
+          frame = requestAnimationFrame(trackBlur);
+        }
+        function clearBlur() {
+          cancelAnimationFrame(frame);
+          card.style.removeProperty('filter');
+          fx.remove();
+        }
+        trackBlur();
         const timer = setTimeout(() => shuffleTotals(card, 1800), delay + 45);
         function settle() {
           clearTimeout(timer);
@@ -82,6 +111,7 @@
         pause?.addEventListener('click', settle);
         reduced.addEventListener('change', settle);
         flight.finished.catch(() => {}).finally(() => {
+          clearBlur();
           pause?.removeEventListener('click', settle);
           reduced.removeEventListener('change', settle);
         });
@@ -126,7 +156,7 @@
     const spacing = Math.min(100, 1100 / count);
     let index = 0;
     for (const node of nodes) {
-      if (!node.textContent.trim() || node.parentElement.closest('.arrow, #year, .sr-only')) continue;
+      if (!node.textContent.trim() || node.parentElement.closest('.arrow, .nav-arrow, #year, .sr-only')) continue;
       const fragment = document.createElement('span');
       for (const token of node.textContent.split(/(\s+)/)) {
         if (!token.trim()) { fragment.append(token); continue; }
